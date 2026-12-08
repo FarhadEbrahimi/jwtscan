@@ -60,13 +60,6 @@ Legend: ✅ automated · 🟡 semi-automated (tool generates artifact, you verif
 - 🔲 F6 `kid` → file with predictable content (robots.txt/css) → sign with file contents — manual
 - 🔲 F7 jku/x5u allowlist bypass (.., @, redirects, DNS) — manual, iterate URLs
 
-## G. Parser differentials / parameter pollution
-- ✅ G1 Duplicate payload keys (first-vs-last wins) — variant
-- ✅ G2 Duplicate `alg` header key (HS256→none / none→HS256) — 2 variants
-- ✅ G3 Type confusion: claim as array/bool/int/object/null — 5 variants
-- 🔲 G4 Unicode/homoglyph claim values, BOM tricks — manual via Forge
-- 🔲 G5 Duplicate `Authorization` headers / header+query both present — manual via extra-headers + query placement
-
 ## H. Transport & lifecycle
 - ✅ H1 Token placement: Authorization header / cookie / query param — Attack placement selector
 - ✅ H2 Post-logout revocation — set Logout URL; flags token valid after logout

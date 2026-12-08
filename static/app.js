@@ -97,8 +97,6 @@ async function genVariants() {
     pubkey_pem: $("pem").value || null,
     jku_url: $("jku").value || null,
     x5u_url: $("x5u").value || null,
-    pollute_claim: $("pclaim").value || "role",
-    pollute_values: ($("pvals").value || "user,admin").split(",").map((s) => s.trim()),
     secret: $("vsec").value || null,
   });
   lastVariants = d.variants || [];

@@ -40,7 +40,6 @@ algorithm confusion, RSA public-key recovery, and live automated attacks against
 | time claims | no-exp, `iat`/`nbf` future, exp far-future/0/negative/overflow/string-typed |
 | IDOR | `sub`/`uid`/`id` rotation (→ 1, 0, ±1, admin) |
 | aud/iss | removal, wildcard, foreign values — token-confusion testing |
-| parameter pollution | duplicate JSON payload keys (first-vs-last parser differential), duplicate `alg` header keys, type confusion (array/bool/int/object/null) |
 | header injection | `kid` traversal (/dev/null), SQLi, command injection (`;sleep`, backticks, `$IFS`, null byte) · `jku`/`x5u` callback injection |
 
 Variants touching claims are **signed properly** when a cracked/known secret is supplied,

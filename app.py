@@ -71,14 +71,11 @@ def api_forge():
 @app.route("/api/variants", methods=["POST"])
 def api_variants():
     d = request.json
-    pv = d.get("pollute_values", ["user", "admin"])
     return jsonify({"variants": jwtcore.build_all_variants(
         d.get("token", ""),
         pubkey_pem=d.get("pubkey_pem") or None,
         jku_url=d.get("jku_url") or None,
         x5u_url=d.get("x5u_url") or None,
-        pollute_claim=d.get("pollute_claim", "role"),
-        pollute_values=pv if isinstance(pv, list) else [v.strip() for v in str(pv).split(",")],
         secret=d.get("secret") or None,
     )})
 
