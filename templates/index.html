@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>jwtscan</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>jwtscan</h1>
+  <span>JWT security testing — local only, use on authorized targets</span>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: token in / decode / analysis -->
+  <div>
+    <div class="panel">
+      <h2>Token</h2>
+      <textarea id="token" rows="4" placeholder="paste JWT (or 'Bearer ...')"></textarea>
+      <button class="primary" onclick="decode()">Decode &amp; Analyze</button>
+      <button onclick="genVariants()">Generate Attack Variants</button>
+    </div>
+
+    <div class="panel">
+      <h2>Decoded</h2>
+      <label>Header</label><pre id="dheader">—</pre>
+      <label>Payload</label><pre id="dpayload">—</pre>
+      <label>Findings</label><div id="findings">—</div>
+    </div>
+
+    <div class="panel">
+      <h2>Crack HMAC secret</h2>
+      <label>Wordlist (one per line — empty = built-in common list)</label>
+      <textarea id="wordlist" rows="5" placeholder="secret&#10;password&#10;..."></textarea>
+      <button onclick="crack()">Crack</button>
+      <pre id="crackout">—</pre>
+    </div>
+
+    <div class="panel">
+      <h2>Recover RSA public key</h2>
+      <label>Paste 2+ RS* tokens signed with the same key (one per line). Recovers modulus via gcd(s^e−em) — ~20s for 2048-bit. Enables RS→HS confusion without JWKS access.</label>
+      <textarea id="rtoks" rows="4" placeholder="token1&#10;token2&#10;token3 (optional, more = cleaner result)"></textarea>
+      <button onclick="recoverKey()">Recover public key</button>
+      <pre id="recoverout">—</pre>
+    </div>
+
+    <div class="panel">
+      <h2>Forge</h2>
+      <label>Header JSON</label><textarea id="fh" rows="2">{"alg":"HS256","typ":"JWT"}</textarea>
+      <label>Payload JSON</label><textarea id="fp" rows="3">{"sub":"admin","role":"admin"}</textarea>
+      <label>HMAC secret (for HS*)</label><input type="text" id="fsec" placeholder="cracked/found secret">
+      <button onclick="forge()">Sign &amp; Build</button>
+      <pre id="forgeout">—</pre>
+    </div>
+  </div>
+
+  <!-- RIGHT: variants + live attack -->
+  <div>
+    <div class="panel">
+      <h2>Variant options</h2>
+      <div class="row">
+        <div>
+          <label>Public key PEM (RS→HS confusion) — or fetch JWKS</label>
+          <textarea id="pem" rows="3" placeholder="-----BEGIN PUBLIC KEY-----&#10;..."></textarea>
+          <div class="row">
+            <input type="text" id="jwksurl" placeholder="https://target/.well-known/jwks.json">
+            <button style="flex:0 0 auto" onclick="fetchJwks()">Fetch JWKS</button>
+          </div>
+          <label>Secret for signed variants (from Crack)</label>
+          <input type="text" id="vsec" placeholder="cracked/known HMAC secret">
+        </div>
+        <div>
+          <label>jku callback URL</label>
+          <input type="text" id="jku" placeholder="https://yourid.oast.fun/jwks.json">
+          <label>x5u callback URL</label>
+          <input type="text" id="x5u" placeholder="https://yourid.oast.fun/cert.pem">
+          <label>Pollution claim / values</label>
+          <input type="text" id="pclaim" value="role">
+          <input type="text" id="pvals" value="user,admin">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Attack variants <span class="badge" id="vcount">0</span>
+        <button class="copybtn" style="float:right" onclick="copyAllVariants()">copy all</button>
+      </h2>
+      <div id="variants">Generate variants first.</div>
+    </div>
+
+    <div class="panel col-full">
+      <h2>Live attack — send variants to target</h2>
+      <div class="row">
+        <div><label>Target URL (authenticated endpoint)</label>
+          <input type="text" id="turl" placeholder="https://target.com/api/me"></div>
+        <div><label>Method</label>
+          <select id="tmethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Token placement</label>
+          <select id="tplacement" onchange="placementChanged()">
+            <option value="header">Header</option>
+            <option value="cookie">Cookie</option>
+            <option value="query">Query param</option>
+          </select></div>
+        <div><label>Header name</label><input type="text" id="thname" value="Authorization"></div>
+        <div><label>Scheme prefix</label><input type="text" id="tscheme" value="Bearer "></div>
+        <div><label>Cookie name</label><input type="text" id="tcookie" value="token" disabled></div>
+        <div><label>Query param name</label><input type="text" id="tparam" value="access_token" disabled></div>
+      </div>
+      <div class="row">
+        <div><label>Extra headers (JSON)</label><input type="text" id="textra" placeholder='{"X-Api-Key":"..."}'></div>
+        <div><label>Logout URL (revocation check, optional)</label><input type="text" id="tlogout" placeholder="https://target.com/logout"></div>
+        <div><label>&nbsp;</label><label style="color:var(--fg)"><input type="checkbox" id="treplay"> also test token replay</label></div>
+      </div>
+      <button class="primary" onclick="attack()">Run attack</button>
+      <div id="attackout" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
